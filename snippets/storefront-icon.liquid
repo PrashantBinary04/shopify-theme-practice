@@ -1,0 +1,17 @@
+{% doc %}
+  Renders a decorative icon for a labeled control.
+  @param {string} name - Icon name.
+{% enddoc %}
+<svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+{% case name %}
+{% when 'menu' %}<path d="M3 6h18M3 12h18M3 18h18"/>
+{% when 'search' %}<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+{% when 'account' %}<circle cx="12" cy="7.5" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+{% when 'cart' %}<path d="M5 7h14l1 14H4L5 7Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>
+{% when 'chevron' %}<path d="m7 10 5 5 5-5"/>
+{% when 'instagram' %}<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/>
+{% when 'facebook' %}<path d="M14 21v-8h3l.5-4H14V7c0-1.2.5-2 2-2h2V2h-3c-4 0-5 2.5-5 5v2H7v4h3v8" />
+{% when 'youtube' %}<rect x="3" y="5" width="18" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/>
+{% when 'pinterest' %}<circle cx="12" cy="12" r="9"/><path d="m9 20 2-9m0 4c4 3 7-2 5-5-2-4-8-2-8 2"/>
+{% endcase %}
+</svg>

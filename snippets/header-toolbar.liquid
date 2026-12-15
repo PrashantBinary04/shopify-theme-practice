@@ -1,0 +1,59 @@
+{% doc %}
+  Optional header utility menu, social links and native localization form.
+  @param {section} section - Header settings.
+{% enddoc %}
+{% liquid
+  assign countries = false
+  assign languages = false
+  if section.settings.show_country and localization.available_countries.size > 1
+    assign countries = true
+  endif
+  if section.settings.show_language and localization.available_languages.size > 1
+    assign languages = true
+  endif
+  assign social_names = 'instagram,facebook,youtube,pinterest' | split: ','
+  assign social_count = 0
+  assign social_block = section.blocks | where: 'type', 'social_links' | first
+  if section.settings.show_social
+    for network in social_names
+      assign key = 'social_' | append: network
+      if social_block.settings[key] != blank or settings[key] != blank
+        assign social_count = social_count | plus: 1
+      endif
+    endfor
+  endif
+%}
+{% if section.settings.toolbar_menu.links.size > 0 or social_count > 0 or countries or languages %}
+  <div class="header-toolbar">
+    {% if section.settings.toolbar_menu.links.size > 0 %}
+      <nav class="header-toolbar__links" aria-label="{{ 'chrome.toolbar' | t | escape }}">
+        {% for link in section.settings.toolbar_menu.links %}<a href="{{ link.url | escape }}">{{ link.title | escape }}</a>{% endfor %}
+      </nav>
+    {% endif %}
+    {% if social_count > 0 %}
+      <div class="header-toolbar__social" {{ social_block.shopify_attributes }}>
+        {% for network in social_names %}
+          {% assign key = 'social_' | append: network %}
+          {% if social_block.settings[key] != blank or settings[key] != blank %}<a href="{{ social_block.settings[key] | default: settings[key] | escape }}"><span class="visually-hidden">{{ network | capitalize }}</span>{% render 'storefront-icon', name: network %}</a>{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if countries or languages %}
+      {% assign form_id = 'HeaderLocale-' | append: section.id %}
+      {% form 'localization', id: form_id, class: 'header-toolbar__localization' %}
+        {% if countries %}
+          <label class="visually-hidden" for="{{ form_id }}-country">{{ 'chrome.country' | t }}</label>
+          <select id="{{ form_id }}-country" name="country_code">
+            {% for country in localization.available_countries %}<option value="{{ country.iso_code }}"{% if country.iso_code == localization.country.iso_code %} selected{% endif %}>{{ country.name | escape }} ({{ country.currency.iso_code }})</option>{% endfor %}
+          </select>
+          {% if section.settings.show_flags %}{{ localization.country | image_url: width: 32 | image_tag: width: 24, height: 18, alt: '' }}{% endif %}
+        {% endif %}
+        {% if languages %}
+          <label class="visually-hidden" for="{{ form_id }}-language">{{ 'chrome.language' | t }}</label>
+          <select id="{{ form_id }}-language" name="language_code">{% for language in localization.available_languages %}<option value="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ language.endonym_name | escape }}</option>{% endfor %}</select>
+        {% endif %}
+        <button type="submit">{{ 'chrome.update' | t }}</button>
+      {% endform %}
+    {% endif %}
+  </div>
+{% endif %}

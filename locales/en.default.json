@@ -1,0 +1,95 @@
+{
+  "404": {
+    "title": "404",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Back to shopping"
+  },
+  "blog": {
+    "article_comments": "Comments",
+    "article_metadata_html": "{{ date }} by {{ author }}",
+    "comment_form_body": "Comment",
+    "comment_form_email": "Email",
+    "comment_form_name": "Name",
+    "comment_form_submit": "Post",
+    "comment_form_title": "Add a comment"
+  },
+  "cart": {
+    "checkout": "Checkout",
+    "title": "Cart",
+    "update": "Update",
+    "remove": "Remove",
+    "quantity": "Quantity",
+    "add": "Add to cart",
+    "subtotal": "Subtotal",
+    "note": "Order note",
+    "save_note": "Save note",
+    "close": "Close cart",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "view": "View cart",
+    "error": "Cart update could not be confirmed. Open the cart page to verify your items.",
+    "updated": "Cart updated",
+    "taxes": "Shipping and taxes calculated at checkout."
+  },
+  "customers": {
+    "login": {
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "title": "Login"
+    }
+  },
+  "collections": {
+    "title": "Collections"
+  },
+  "gift_card": {
+    "add_to_apple_wallet": "Add to Apple Wallet",
+    "card": "Gift card",
+    "expired": "This gift card has expired",
+    "expires_on": "Expires on {{ expires_on }}",
+    "use_at_checkout": "Use this gift card at checkout"
+  },
+  "password": {
+    "title": "This shop is private",
+    "password": "Password",
+    "enter": "Enter"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search articles, pages, or products",
+    "submit": "Search",
+    "no_results_html": "No results found for {{ terms }}",
+    "results_for_html": "{{ count }} results found for {{ terms }}"
+  },
+  "chrome": {
+    "menu": "Menu",
+    "navigation": "Main navigation",
+    "account": "Account",
+    "cart_count": "Cart ({{ count }})",
+    "view_all": "View all {{ title }}",
+    "email": "Email address",
+    "newsletter_success": "Thank you for subscribing.",
+    "country": "Country or region",
+    "language": "Language",
+    "update": "Update",
+    "payment_methods": "Accepted payment methods",
+    "skip_to_content": "Skip to content",
+    "toolbar": "Utility navigation",
+    "previous_announcement": "Previous announcement",
+    "next_announcement": "Next announcement",
+    "pause": "Pause automatic announcements"
+  },
+  "popups": {
+    "close": "Close popup"
+  },
+  "shoppable_hero": {
+    "view_product": "View {{ title }}",
+    "select_product": "Select a product for this hotspot",
+    "from_price": "From {{ price }}",
+    "sold_out": "Sold out",
+    "shop_product": "View product"
+  },
+  "global": {
+    "sale": "Sale"
+  }
+}

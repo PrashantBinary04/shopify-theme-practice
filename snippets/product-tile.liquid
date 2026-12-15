@@ -1,0 +1,15 @@
+{% doc %}
+  Renders a globally configurable product tile.
+  @param {product} product - Product.
+{% enddoc %}
+<article class="theme-product-tile">
+  {% if product.featured_image != blank %}
+    <a class="theme-product-tile__media" href="{{ product.url | escape }}">
+      {{ product.featured_image | image_url: width: 720 | image_tag: widths: '160,240,360,480,720', sizes: '(max-width:749px) 50vw, 25vw', loading: 'lazy', alt: product.title }}
+      {% if settings.tile_badges %}{% unless product.available %}<span class="theme-product-tile__badge">{{ 'shoppable_hero.sold_out' | t }}</span>{% else %}{% if product.compare_at_price > product.price %}<span class="theme-product-tile__badge">{{ 'global.sale' | t }}</span>{% endif %}{% endunless %}{% endif %}
+    </a>
+  {% endif %}
+  {% if settings.tile_vendor %}<p>{{ product.vendor | escape }}</p>{% endif %}
+  <a href="{{ product.url | escape }}">{{ product.title | escape }}</a>
+  <p>{{ product.price | money }}{% if settings.tile_compare and product.compare_at_price > product.price %} <s>{{ product.compare_at_price | money }}</s>{% endif %}</p>
+</article>

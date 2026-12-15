@@ -1,0 +1,48 @@
+{% doc %}
+  Native three-level menus with merchant-assigned promotional mega menus.
+  @param {linklist} menu - Navigation menu.
+  @param {section} section - Header configuration and mega menu blocks.
+{% enddoc %}
+<ul class="site-nav" role="list">
+  {% for link in menu.links %}
+    {% assign mega = nil %}
+    {% assign link_key = link.title | strip | handleize %}
+    {% for block in section.blocks %}
+      {% if block.type == 'mega_menu' and block.settings.menu_item != blank %}
+        {% assign block_key = block.settings.menu_item | strip | handleize %}
+        {% if block_key == link_key %}
+          {% assign mega = block %}
+          {% break %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    <li>
+      {% if link.links != blank or mega != nil %}
+        <details data-header-disclosure{% if mega != nil %} {{ mega.shopify_attributes }}{% endif %}>
+          <summary class="site-nav__link">{{ link.title | escape }} {% render 'storefront-icon', name: 'chevron' %}</summary>
+          <ul class="site-nav__panel{% if mega.settings.center %} site-nav__panel--center{% endif %}" role="list">
+            <li><a href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ 'chrome.view_all' | t: title: link.title | escape }}</a></li>
+            {% for child in link.links %}
+              <li>
+                <a href="{{ child.url | escape }}"{% if child.current %} aria-current="page"{% endif %}>
+                  {% if mega.settings.show_images and child.type == 'collection_link' and child.object.featured_image != blank %}
+                    {% assign image_class = 'mega-image mega-image--' | append: mega.settings.ratio %}
+                    {{ child.object.featured_image | image_url: width: 480 | image_tag: widths: '160,240,320,480', sizes: '(max-width: 989px) 240px, 200px', loading: 'lazy', class: image_class, alt: '' }}
+                  {% endif %}
+                  {{ child.title | escape }}
+                </a>
+                {% if child.links != blank %}<ul role="list">{% for grandchild in child.links %}<li><a href="{{ grandchild.url | escape }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>{% endfor %}</ul>{% endif %}
+              </li>
+            {% endfor %}
+            {% if mega != nil %}
+              {% render 'mega-menu-promotion', block: mega, number: 1 %}
+              {% render 'mega-menu-promotion', block: mega, number: 2 %}
+            {% endif %}
+          </ul>
+        </details>
+      {% else %}
+        <a class="site-nav__link" href="{{ link.url | escape }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

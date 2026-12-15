@@ -1,0 +1,75 @@
+{
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "brand": {
+          "type": "brand",
+          "settings": {}
+        },
+        "links": {
+          "type": "menu",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "footer"
+          }
+        },
+        "newsletter": {
+          "type": "newsletter",
+          "settings": {
+            "heading": "Stay in touch"
+          }
+        }
+      },
+      "block_order": [
+        "brand",
+        "links",
+        "newsletter"
+      ],
+      "settings": {
+        "show_payment_icons": true,
+        "show_policies": true,
+        "show_powered_by": false,
+        "columns": "3"
+      }
+    },
+    "promotions": {
+      "type": "footer-promotions",
+      "blocks": {
+        "shipping": {
+          "type": "promotion",
+          "settings": {
+            "heading": "Shipping",
+            "text": "<p>See our shipping information.</p>"
+          }
+        },
+        "returns": {
+          "type": "promotion",
+          "settings": {
+            "heading": "Returns",
+            "text": "<p>Read our returns policy.</p>"
+          }
+        },
+        "care": {
+          "type": "promotion",
+          "settings": {
+            "heading": "Customer care",
+            "text": "<p>We are here to help.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "shipping",
+        "returns",
+        "care"
+      ],
+      "settings": {}
+    }
+  },
+  "order": [
+    "promotions",
+    "footer"
+  ]
+}

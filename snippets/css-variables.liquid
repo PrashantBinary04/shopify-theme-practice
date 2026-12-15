@@ -1,0 +1,18 @@
+{% style %}
+{% unless settings.system_fonts %}
+  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
+  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
+  {% if settings.heading_font != settings.type_primary_font %}{{ settings.heading_font | font_face: font_display: 'swap' }}{% endif %}
+{% endunless %}
+:root {
+  --font-primary--family:{% if settings.system_fonts %}system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif{% else %}{{ settings.type_primary_font.family }},{{ settings.type_primary_font.fallback_families }}{% endif %};
+  --font-heading:{% if settings.system_fonts %}{% if settings.design_style == 'editorial' %}Georgia,serif{% else %}var(--font-primary--family){% endif %}{% else %}{{ settings.heading_font.family }},{{ settings.heading_font.fallback_families }}{% endif %};
+  --font-primary--style:normal;--font-primary--weight:400;
+  --page-width:{{ settings.max_page_width }};--page-margin:{{ settings.min_page_margin }}px;
+  --color-background:{{ settings.background_color }};--color-foreground:{{ settings.foreground_color }};
+  --color-accent:{{ settings.accent_color }};--color-button:{{ settings.button_background }};--color-button-text:{{ settings.button_foreground }};--color-border:{{ settings.border_color }};
+  --style-border-radius-inputs:{{ settings.input_corner_radius }}px;--button-radius:{{ settings.button_radius }}px;
+  --body-size:{{ settings.body_size }}px;--heading-scale:{{ settings.heading_scale | divided_by:100.0 }};--heading-case:{% if settings.heading_uppercase %}uppercase{% else %}none{% endif %};
+  --tile-columns:{{ settings.product_columns }};--tile-mobile-columns:{{ settings.product_mobile_columns }};--tile-gap:{{ settings.tile_gap }}px;--product-ratio:{{ settings.product_ratio }};--collection-ratio:{{ settings.collection_ratio }};--collection-align:{{ settings.collection_alignment }};
+}
+{% endstyle %}

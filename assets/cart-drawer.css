@@ -1,0 +1,27 @@
+.cart-drawer:not([open]){display:none}
+.cart-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(100%,var(--drawer-width));height:100%;max-height:none;max-width:none;padding:0;border:0;background:var(--drawer-bg);color:var(--drawer-fg);overflow:hidden}
+.cart-drawer--left{inset:0 auto 0 0}
+.cart-drawer::backdrop{background:rgb(0 0 0 / .42)}
+.cart-drawer__shell{height:100%;display:flex;flex-direction:column;padding:20px;gap:12px;min-width:0}
+.cart-drawer__header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid currentColor;padding-bottom:12px;gap:12px}
+.cart-drawer__header h2{font-size:calc(26px * var(--heading-scale))}
+.cart-drawer__icon{min-width:44px;min-height:44px;font:inherit;font-size:20px;color:inherit;background:transparent;border:1px solid transparent;cursor:pointer}
+.cart-drawer__content{display:flex;flex-direction:column;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.cart-drawer__empty{display:grid;justify-items:start;gap:16px}
+.cart-drawer__items{display:grid;gap:16px}
+.cart-drawer__item{display:flex;align-items:start;gap:12px;border-bottom:1px solid var(--color-border);padding:12px 0;min-width:0}
+.cart-drawer__image{width:80px;flex:0 0 80px}
+.cart-drawer__image img{width:100%;height:auto}
+.cart-drawer__details{min-width:0;flex:1;display:grid;gap:6px;overflow-wrap:anywhere}
+.cart-drawer a:not(.theme-button){color:inherit;text-underline-offset:3px}
+.cart-drawer__quantity{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.cart-drawer__quantity input{width:54px;min-height:44px;text-align:center;color:inherit;background:transparent;border:1px solid currentColor}
+.cart-drawer__quantity button[data-cart-remove],.cart-drawer__bottom button[data-cart-save-note]{color:inherit;background:transparent;border:0;text-decoration:underline;font:inherit;min-height:44px;cursor:pointer}
+.cart-drawer__bottom{margin-top:auto;padding:20px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+.cart-drawer__bottom textarea{max-width:100%;width:100%;background:transparent;color:inherit;border:1px solid currentColor;padding:8px}
+.cart-drawer__subtotal{display:flex;justify-content:space-between;gap:12px}
+.cart-drawer__bottom .theme-button{width:100%}
+.cart-drawer__error{border:1px solid currentColor;padding:8px;overflow-wrap:anywhere}
+.cart-drawer [hidden]{display:none!important}
+.cart-drawer [disabled]{opacity:.6;cursor:wait}
+@media(max-width:380px){.cart-drawer__shell{padding:12px}.cart-drawer__image{width:64px;flex-basis:64px}}

@@ -1,0 +1,155 @@
+{% style %}
+  {% if section.settings.sticky %}@media(min-width:990px){#shopify-section-{{ section.id }}{position:sticky;top:0;z-index:40;}}{% endif %}
+  {% if section.settings.sticky_mobile %}@media(max-width:989px){#shopify-section-{{ section.id }}{position:sticky;top:0;z-index:40;}}{% endif %}
+{% endstyle %}
+<div class="announcement full-width{% if section.settings.compact %} announcement--compact{% endif %}" data-announcement data-sticky-desktop="{{ section.settings.sticky }}" data-sticky-mobile="{{ section.settings.sticky_mobile }}" data-rotate="{{ section.settings.rotate }}" data-interval="{{ section.settings.interval }}" style="--ann-bg:{{ section.settings.background }};--ann-fg:{{ section.settings.foreground }};--ann-font:{{ section.settings.font_size }}px;--ann-pad:{{ section.settings.padding }}px">
+  <div class="announcement__messages" data-ann-messages>
+    {% for block in section.blocks %}
+      <div class="announcement__message{% unless forloop.first %} announcement__message--inactive{% endunless %}" data-ann-message {{ block.shopify_attributes }}>
+        {% if block.settings.link != blank %}<a href="{{ block.settings.link | escape }}">{% endif %}
+        {% if block.settings.heading != blank %}<strong>{{ block.settings.heading | escape }}</strong>{% endif %}
+        {% if block.settings.text != blank %}<span>{{ block.settings.text | escape }}</span>{% endif %}
+        {% if block.settings.link != blank %}</a>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  {% if section.blocks.size > 1 %}
+    <div class="announcement__controls" data-ann-controls>
+      <button type="button" data-ann-step="-1" aria-label="{{ 'chrome.previous_announcement' | t | escape }}">‹</button>
+      <button type="button" data-ann-step="1" aria-label="{{ 'chrome.next_announcement' | t | escape }}">›</button>
+      {% if section.settings.rotate %}<button type="button" data-ann-pause aria-pressed="false">{{ 'chrome.pause' | t }}</button>{% endif %}
+    </div>
+  {% endif %}
+</div>
+{% stylesheet %}
+.announcement { background:var(--ann-bg);color:var(--ann-fg);font-size:var(--ann-font);text-align:center;padding:var(--ann-pad) 16px;display:grid;gap:4px;min-width:0; }
+.announcement__messages { display:grid;min-width:0; }
+.announcement__message { grid-area:1/1; }
+.announcement__message--inactive { visibility:hidden;pointer-events:none; }
+.announcement__message { overflow-wrap:anywhere; }
+.announcement__message strong,.announcement__message span { display:block; }
+.announcement--compact .announcement__message strong,.announcement--compact .announcement__message span { display:inline; }
+.announcement--compact .announcement__message strong + span { margin-inline-start:6px; }
+.announcement a { color:inherit; }
+.announcement__controls { display:flex;justify-content:center;gap:8px;visibility:hidden; }
+.announcement__controls.is-ready { visibility:visible; }
+.announcement__controls button { background:transparent;border:1px solid currentColor;color:inherit;min-height:32px;min-width:32px;font:inherit;cursor:pointer; }
+.announcement [hidden] { display:none!important; }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "section",
+  "class": "announcement-section",
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "compact",
+      "label": "Compact style",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky on desktop",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_mobile",
+      "label": "Sticky on mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "rotate",
+      "label": "Auto-rotate messages",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "interval",
+      "label": "Rotation interval",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 5,
+      "unit": "s"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#E8E9DF"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text",
+      "default": "#382A2A"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "default": 13,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Vertical padding",
+      "min": 4,
+      "max": 20,
+      "step": 2,
+      "default": 8,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Announcement",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Welcome"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Message",
+          "default": "Discover our collection"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "blocks": [
+        {
+          "type": "message"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

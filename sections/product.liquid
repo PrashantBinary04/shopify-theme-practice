@@ -1,0 +1,52 @@
+{% comment %}
+  This section is used in the product template to render product page with
+  media, content, and add-to-cart form.
+
+  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
+{% endcomment %}
+
+<div class="product-images">
+  {% for image in product.images %}
+    {% render 'image', class: 'product-image', image: image %}
+  {% endfor %}
+</div>
+
+<div class="product-info">
+  <h1>{{ product.title }}</h1>
+  {% if settings.product_vendor %}<p>{{ product.vendor | escape }}</p>{% endif %}<p>{{ product.price | money }} {% if settings.product_compare_price and product.compare_at_price > product.price %}<s>{{ product.compare_at_price | money }}</s>{% endif %}</p>
+  <p>{{ product.description }}</p>
+</div>
+
+<div class="product-form">
+  {% form 'product', product, class: 'theme-product-form' %}
+    {% assign current_variant = product.selected_or_first_available_variant %}
+
+    <select name="id">
+      {% for variant in product.variants %}
+        <option
+          value="{{ variant.id }}"
+          {% if variant == current_variant %}
+            selected="selected"
+          {% endif %}
+        >
+          {{ variant.title }} - {{ variant.price | money }}
+        </option>
+      {% endfor %}
+    </select>
+
+    {% if settings.product_quantity %}<label>{{ 'cart.quantity' | t }} <input type="number" name="quantity" min="1" step="1" value="1" required></label>{% else %}<input type="hidden" name="quantity" value="1">{% endif %}
+
+    <button class="theme-button" type="submit" name="add">{{ 'cart.add' | t }}</button>
+    {% if settings.product_dynamic_checkout %}{{ form | payment_button }}{% endif %}
+  {% endform %}
+</div>
+
+{% schema %}
+{
+  "name": "t:general.product",
+  "settings": [],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

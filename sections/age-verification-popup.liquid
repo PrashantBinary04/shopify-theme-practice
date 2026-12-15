@@ -1,0 +1,196 @@
+{% if section.settings.enabled or request.design_mode %}
+  <div data-age-popup data-popup-id="{{ section.id }}" data-remember="{{ section.settings.remember_days }}" style="--pop-bg:{{ section.settings.background }};--pop-fg:{{ section.settings.foreground }};--pop-button:{{ section.settings.button_bg }};--pop-button-text:{{ section.settings.button_fg }};--age-image-opacity:{{ section.settings.image_opacity | divided_by: 100.0 }}">
+    <dialog class="theme-popup theme-popup--age{% if section.settings.blur_image %} theme-popup--blur{% endif %}" aria-labelledby="AgeHeading-{{ section.id }}" data-popup-dialog>
+      {% if section.settings.image != blank %}
+        <div class="theme-popup__age-image" data-popup-image>
+          <template data-popup-image-template>{{ section.settings.image | image_url: width: 2000 | image_tag: widths: '480,800,1200,1600,2000', sizes: '100vw', loading: 'lazy', alt: '' }}</template>
+        </div>
+      {% endif %}
+      <div class="theme-popup__content">
+        <div data-age-question>
+          <h2 id="AgeHeading-{{ section.id }}" class="theme-popup__heading theme-popup__heading--{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
+          {{ section.settings.question }}
+          <div class="theme-popup__actions">
+            <button type="button" class="theme-popup__button theme-popup__button--outline" data-age-decline>{{ section.settings.decline_label | escape }}</button>
+            <button type="button" class="theme-popup__button" data-age-approve>{{ section.settings.approve_label | escape }}</button>
+          </div>
+        </div>
+        <div data-age-denied hidden>
+          <h2 id="AgeDenied-{{ section.id }}" class="theme-popup__heading theme-popup__heading--{{ section.settings.heading_size }}" tabindex="-1">{{ section.settings.declined_heading | escape }}</h2>
+          {{ section.settings.declined_text }}
+          <div class="theme-popup__actions">
+            <button type="button" class="theme-popup__button theme-popup__button--outline" data-age-retry>{{ section.settings.retry_label | escape }}</button>
+            {% if section.settings.exit_link != blank and section.settings.exit_label != blank %}<a class="theme-popup__button" href="{{ section.settings.exit_link | escape }}">{{ section.settings.exit_label | escape }}</a>{% endif %}
+          </div>
+        </div>
+      </div>
+    </dialog>
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Age verification popup",
+  "tag": "section",
+  "class": "age-popup-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.popups"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable on storefront",
+      "default": false,
+      "info": "This is a self-declaration gate, not legal age verification."
+    },
+    {
+      "type": "range",
+      "id": "remember_days",
+      "label": "Remember approval",
+      "min": 1,
+      "max": 90,
+      "step": 1,
+      "default": 30,
+      "unit": "day"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "checkbox",
+      "id": "blur_image",
+      "label": "Blur background image",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Age verification question"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Confirm your age"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "richtext",
+      "id": "question",
+      "label": "Age verification question",
+      "default": "<p>Are you 18 or older?</p>"
+    },
+    {
+      "type": "text",
+      "id": "decline_label",
+      "label": "Decline button text",
+      "default": "No"
+    },
+    {
+      "type": "text",
+      "id": "approve_label",
+      "label": "Approve button text",
+      "default": "Yes"
+    },
+    {
+      "type": "header",
+      "content": "Declined"
+    },
+    {
+      "type": "text",
+      "id": "declined_heading",
+      "label": "Heading",
+      "default": "You must meet the age requirement to shop"
+    },
+    {
+      "type": "richtext",
+      "id": "declined_text",
+      "label": "Text",
+      "default": "<p>Sorry, you cannot continue to the store.</p>"
+    },
+    {
+      "type": "text",
+      "id": "retry_label",
+      "label": "Return to question button",
+      "default": "Try again"
+    },
+    {
+      "type": "text",
+      "id": "exit_label",
+      "label": "Exit button label"
+    },
+    {
+      "type": "url",
+      "id": "exit_link",
+      "label": "Exit link"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#E8E9DF"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text",
+      "default": "#202322"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#191C1E"
+    },
+    {
+      "type": "color",
+      "id": "button_fg",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "image_opacity",
+      "label": "Background image opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 35,
+      "unit": "%"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Age verification popup"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,601 @@
+{%- liquid
+  assign hero_image = section.settings.image | default: section.settings.mobile_image
+  assign loading = 'eager'
+  assign priority = 'auto'
+  if section.index > 2
+    assign loading = 'lazy'
+  elsif section.index == 1
+    assign priority = 'high'
+  endif
+  assign hero_sizes = '100vw'
+  unless section.settings.full_width
+    assign hero_sizes = '(min-width: 1440px) 1440px, 100vw'
+  endunless
+-%}
+<div class="shoppable-hero{% if section.settings.full_width %} full-width{% endif %}" data-shoppable-hero style="--hero-height:{{ section.settings.desktop_height }}px;--hero-mobile-height:{{ section.settings.mobile_height }}px;--hero-overlay:{{ section.settings.overlay | divided_by: 100.0 }};--hero-mobile-overlay:{{ section.settings.mobile_overlay | divided_by: 100.0 }};--hero-text:{{ section.settings.text_color }};--hero-button:{{ section.settings.button }};--hero-button-text:{{ section.settings.button_text }};--hero-align:{{ section.settings.text_align }};--hero-button-align:{% case section.settings.text_align %}{% when 'left' %}start{% when 'right' %}end{% else %}center{% endcase %};--spot-bg:{{ section.settings.hotspot_color }};--spot-fg:{{ section.settings.hotspot_text }};--spot-size:{{ section.settings.hotspot_size }}px;--spot-card-bg:{{ section.settings.card_background }};--spot-card-fg:{{ section.settings.card_text }}">
+  <div class="shoppable-hero__stage{% if hero_image == blank %} shoppable-hero__stage--placeholder{% endif %}">
+    <div class="shoppable-hero__media">
+      {% if hero_image != blank %}
+        <picture>
+          {% if section.settings.mobile_image != blank %}
+            <source media="(max-width: 749px)" srcset="{{ section.settings.mobile_image | image_url: width: 375 }} 375w, {{ section.settings.mobile_image | image_url: width: 550 }} 550w, {{ section.settings.mobile_image | image_url: width: 750 }} 750w, {{ section.settings.mobile_image | image_url: width: 1100 }} 1100w" sizes="100vw" width="{{ section.settings.mobile_image.width }}" height="{{ section.settings.mobile_image.height }}">
+          {% endif %}
+          {{ hero_image | image_url: width: 2400 | image_tag: widths: '375,550,750,1100,1500,1800,2000,2400', sizes: hero_sizes, loading: loading, fetchpriority: priority, class: 'shoppable-hero__image' }}
+        </picture>
+      {% else %}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'shoppable-hero__placeholder' }}
+      {% endif %}
+    </div>
+    {% if section.settings.preheading != blank or section.settings.heading != blank or section.settings.text != blank or section.settings.button_link != blank %}
+      <div class="shoppable-hero__content shoppable-hero__content--{{ section.settings.text_position }} shoppable-hero__mobile--{{ section.settings.mobile_text_position }}">
+        <div class="shoppable-hero__copy">
+          {% if section.settings.preheading != blank %}<p class="shoppable-hero__eyebrow">{{ section.settings.preheading | escape }}</p>{% endif %}
+          {% if section.settings.heading != blank %}
+            {% if request.page_type == 'index' and section.index == 1 %}
+              <h1 class="shoppable-hero__heading shoppable-hero__heading--{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h1>
+            {% else %}
+              <h2 class="shoppable-hero__heading shoppable-hero__heading--{{ section.settings.heading_size }}">{{ section.settings.heading | escape }}</h2>
+            {% endif %}
+          {% endif %}
+          {% if section.settings.text != blank %}<div class="shoppable-hero__text">{{ section.settings.text }}</div>{% endif %}
+          {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+            <a class="shoppable-hero__button" href="{{ section.settings.button_link | escape }}">{{ section.settings.button_label | escape }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+    {% for block in section.blocks %}
+      {% liquid
+        assign item = block.settings.product
+        assign mx = block.settings.horizontal
+        assign my = block.settings.vertical
+        if block.settings.custom_mobile
+          assign mx = block.settings.mobile_horizontal
+          assign my = block.settings.mobile_vertical
+        endif
+      %}
+      {% if item != blank or request.design_mode %}
+        <details class="shoppable-hero__hotspot" data-hero-hotspot{% if block.settings.vertical > 50 %} data-spot-upper{% endif %}{% if my > 50 %} data-spot-mobile-upper{% endif %} style="--x:{{ block.settings.horizontal }}%;--y:{{ block.settings.vertical }}%;--mx:{{ mx }}%;--my:{{ my }}%" {{ block.shopify_attributes }}>
+          <summary class="shoppable-hero__marker" aria-label="{% if item != blank %}{{ 'shoppable_hero.view_product' | t: title: item.title | escape }}{% else %}{{ 'shoppable_hero.select_product' | t | escape }}{% endif %}">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              {% case section.settings.icon_style %}
+                {% when 'dot' %}<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>
+                {% when 'plus' %}<path d="M12 5v14M5 12h14"/>
+                {% when 'tag' %}<path d="M3 13 13 3h8v8L11 21 3 13Z"/><circle cx="17" cy="7" r="1"/>
+                {% when 'bag' %}<path d="M5 7h14l1 14H4L5 7Z M9 8V6a3 3 0 0 1 6 0v2"/>
+              {% endcase %}
+            </svg>
+          </summary>
+          <div class="shoppable-hero__card">
+            <button type="button" class="shoppable-hero__close" data-hero-close aria-label="{{ 'popups.close' | t | escape }}">×</button>
+            {% if item != blank %}
+              {% if section.settings.show_product_image and item.featured_image != blank %}
+                <a class="shoppable-hero__product-image" href="{{ item.url | escape }}" aria-label="{{ item.title | escape }}">
+                  {{ item.featured_image | image_url: width: 320 | image_tag: widths: '80,160,240,320', sizes: '88px', loading: 'lazy', alt: item.title }}
+                </a>
+              {% endif %}
+              <div class="shoppable-hero__product-info">
+                {% if section.settings.show_vendor %}<p class="shoppable-hero__vendor">{{ item.vendor | escape }}</p>{% endif %}
+                <a class="shoppable-hero__product-title" href="{{ item.url | escape }}">{{ item.title | escape }}</a>
+                {% if section.settings.show_price %}
+                  <p>{% if item.price_varies %}{% assign min_price = item.price_min | money %}{{ 'shoppable_hero.from_price' | t: price: min_price }}{% else %}{{ item.price | money }}{% endif %}</p>
+                {% endif %}
+                {% unless item.available %}<p>{{ 'shoppable_hero.sold_out' | t }}</p>{% endunless %}
+                <a class="shoppable-hero__product-link" href="{{ item.url | escape }}">{{ 'shoppable_hero.shop_product' | t }}</a>
+              </div>
+            {% else %}
+              <p>{{ 'shoppable_hero.select_product' | t }}</p>
+            {% endif %}
+          </div>
+        </details>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% stylesheet %}
+.shoppable-hero { min-width:0; }
+.shoppable-hero__stage { position:relative; isolation:isolate; min-height:var(--hero-height); display:grid; color:var(--hero-text); background:#dedbd3; }
+.shoppable-hero__media { position:absolute; inset:0; overflow:hidden; z-index:-1; }
+.shoppable-hero__media picture,.shoppable-hero__image,.shoppable-hero__placeholder { display:block; width:100%; height:100%; object-fit:cover; }
+.shoppable-hero__media::after { content:""; position:absolute; inset:0; background:#000; opacity:var(--hero-overlay); pointer-events:none; }
+.shoppable-hero__stage--placeholder { color:#272522; }
+.shoppable-hero__stage--placeholder .shoppable-hero__media::after { opacity:0; }
+.shoppable-hero__content { display:grid; padding:clamp(22px,4vw,64px); pointer-events:none; min-width:0; }
+.shoppable-hero__copy { max-width:min(100%,660px); width:max-content; text-align:var(--hero-align); display:grid; gap:12px; overflow-wrap:anywhere; }
+.shoppable-hero__eyebrow { text-transform:uppercase; font-size:12px; letter-spacing:.16em; font-weight:600; }
+.shoppable-hero__heading { font-weight:600; line-height:1.12; }
+.shoppable-hero__heading--small { font-size:clamp(24px,3vw,32px); }
+.shoppable-hero__heading--medium { font-size:clamp(28px,4vw,44px); }
+.shoppable-hero__heading--large { font-size:clamp(34px,5vw,60px); }
+.shoppable-hero__heading--extra-large { font-size:clamp(40px,6vw,76px); }
+.shoppable-hero__button { pointer-events:auto; justify-self:var(--hero-button-align); display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 24px; background:var(--hero-button); color:var(--hero-button-text); text-decoration:none; font-weight:600; max-width:100%; }
+.shoppable-hero__copy { min-width:0; }
+.shoppable-hero__text a { pointer-events:auto; color:inherit; }
+.shoppable-hero__content--top-left { place-items:start; }.shoppable-hero__content--top-center { place-items:start center; }.shoppable-hero__content--top-right { place-items:start end; }
+.shoppable-hero__content--middle-left { place-items:center start; }.shoppable-hero__content--middle-center { place-items:center; }.shoppable-hero__content--middle-right { place-items:center end; }
+.shoppable-hero__content--bottom-left { place-items:end start; }.shoppable-hero__content--bottom-center { place-items:end center; }.shoppable-hero__content--bottom-right { place-items:end; }
+.shoppable-hero__hotspot { position:absolute; inset:0; pointer-events:none; --sx:var(--x); --sy:var(--y); --radius:calc(var(--spot-size)/2); --card-width:min(288px,calc(100% - 24px)); }
+.shoppable-hero__hotspot[open] { z-index:3; }
+.shoppable-hero__marker { position:absolute; left:clamp(var(--radius),var(--sx),calc(100% - var(--radius))); top:clamp(var(--radius),var(--sy),calc(100% - var(--radius))); transform:translate(-50%,-50%); width:var(--spot-size); height:var(--spot-size); display:grid; place-items:center; border-radius:50%; border:1px solid var(--spot-fg); background:var(--spot-bg); color:var(--spot-fg); cursor:pointer; pointer-events:auto; z-index:2; list-style:none; box-shadow:0 0 0 4px rgb(0 0 0 / .12); }
+.shoppable-hero__marker::-webkit-details-marker { display:none; }
+.shoppable-hero__marker::marker { content:""; }
+.shoppable-hero__card { position:absolute; left:clamp(12px,calc(var(--sx) - var(--card-width)/2),calc(100% - var(--card-width) - 12px)); bottom:12px; width:var(--card-width); max-height:calc(100% - 24px); overflow:auto; display:flex; align-items:center; gap:12px; padding:36px 14px 14px; background:var(--spot-card-bg); color:var(--spot-card-fg); border:1px solid rgb(0 0 0 / .15); box-shadow:0 6px 24px rgb(0 0 0 / .15); pointer-events:auto; }
+.shoppable-hero__close { position:absolute; top:2px; right:2px; width:32px; height:32px; font:inherit; font-size:22px; line-height:1; background:transparent; border:0; color:inherit; cursor:pointer; }
+@media(min-width:750px) { .shoppable-hero__hotspot[data-spot-upper] .shoppable-hero__card { top:12px; bottom:auto; } }
+.shoppable-hero__hotspot:not([open])>.shoppable-hero__card { display:none; }
+.shoppable-hero__product-image { width:88px; flex:0 0 88px; }
+.shoppable-hero__product-image img { width:100%; height:auto; }
+.shoppable-hero__product-info { min-width:0; display:grid; gap:5px; font-size:14px; overflow-wrap:anywhere; }
+.shoppable-hero__card a { color:inherit; text-underline-offset:3px; }
+.shoppable-hero__product-title { font-weight:600; text-decoration:none; }
+.shoppable-hero__vendor { font-size:12px; }
+@media(max-width:749px) {
+ .shoppable-hero__stage { min-height:var(--hero-mobile-height); }
+ .shoppable-hero__media::after { opacity:var(--hero-mobile-overlay); }
+ .shoppable-hero__content { padding:24px 16px; }
+ .shoppable-hero__hotspot { --sx:var(--mx); --sy:var(--my); }
+ .shoppable-hero__hotspot[data-spot-mobile-upper] .shoppable-hero__card { top:12px; bottom:auto; }
+ .shoppable-hero__mobile--top-left { place-items:start; }.shoppable-hero__mobile--top-center { place-items:start center; }.shoppable-hero__mobile--top-right { place-items:start end; }
+ .shoppable-hero__mobile--middle-left { place-items:center start; }.shoppable-hero__mobile--middle-center { place-items:center; }.shoppable-hero__mobile--middle-right { place-items:center end; }
+ .shoppable-hero__mobile--bottom-left { place-items:end start; }.shoppable-hero__mobile--bottom-center { place-items:end center; }.shoppable-hero__mobile--bottom-right { place-items:end; }
+}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Shoppable hero",
+  "tag": "section",
+  "class": "shoppable-hero-section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer",
+      "custom.popups"
+    ]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image (optional)"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop height",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "default": 480,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 240,
+      "max": 640,
+      "step": 20,
+      "default": 440,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "overlay",
+      "label": "Text protection on desktop",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 0,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "mobile_overlay",
+      "label": "Text protection on mobile",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 20,
+      "unit": "%"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "preheading",
+      "label": "Preheading",
+      "default": "New arrivals"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Discover your next favorite"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        },
+        {
+          "value": "extra-large",
+          "label": "Extra large"
+        }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "button",
+      "label": "Button background",
+      "default": "#220B0F"
+    },
+    {
+      "type": "color",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "text_position",
+      "label": "Text position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ],
+      "default": "top-center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_text_position",
+      "label": "Mobile text position",
+      "options": [
+        {
+          "value": "top-left",
+          "label": "Top left"
+        },
+        {
+          "value": "top-center",
+          "label": "Top center"
+        },
+        {
+          "value": "top-right",
+          "label": "Top right"
+        },
+        {
+          "value": "middle-left",
+          "label": "Middle left"
+        },
+        {
+          "value": "middle-center",
+          "label": "Middle center"
+        },
+        {
+          "value": "middle-right",
+          "label": "Middle right"
+        },
+        {
+          "value": "bottom-left",
+          "label": "Bottom left"
+        },
+        {
+          "value": "bottom-center",
+          "label": "Bottom center"
+        },
+        {
+          "value": "bottom-right",
+          "label": "Bottom right"
+        }
+      ],
+      "default": "top-center"
+    },
+    {
+      "type": "header",
+      "content": "Hotspots"
+    },
+    {
+      "type": "select",
+      "id": "icon_style",
+      "label": "Hotspot icon style",
+      "options": [
+        {
+          "value": "dot",
+          "label": "Dot"
+        },
+        {
+          "value": "plus",
+          "label": "Plus"
+        },
+        {
+          "value": "tag",
+          "label": "Tag"
+        },
+        {
+          "value": "bag",
+          "label": "Bag"
+        }
+      ],
+      "default": "tag"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_color",
+      "label": "Hotspot color",
+      "default": "#2E1116"
+    },
+    {
+      "type": "color",
+      "id": "hotspot_text",
+      "label": "Hotspot icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "hotspot_size",
+      "label": "Hotspot size",
+      "min": 44,
+      "max": 64,
+      "step": 4,
+      "default": 44,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Product card background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "card_text",
+      "label": "Product card text",
+      "default": "#202322"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product price",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show product vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_product_image",
+      "label": "Show product image",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "Hotspot",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Product"
+        },
+        {
+          "type": "range",
+          "id": "vertical",
+          "label": "Vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 39,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "horizontal",
+          "label": "Horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "checkbox",
+          "id": "custom_mobile",
+          "label": "Use custom mobile position",
+          "default": false
+        },
+        {
+          "type": "range",
+          "id": "mobile_vertical",
+          "label": "Mobile vertical position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        },
+        {
+          "type": "range",
+          "id": "mobile_horizontal",
+          "label": "Mobile horizontal position",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "default": 50,
+          "unit": "%"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Shoppable hero",
+      "blocks": [
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 10,
+            "vertical": 39,
+            "mobile_horizontal": 10,
+            "mobile_vertical": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 26,
+            "vertical": 39,
+            "mobile_horizontal": 26,
+            "mobile_vertical": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 42,
+            "vertical": 39,
+            "mobile_horizontal": 42,
+            "mobile_vertical": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 58,
+            "vertical": 39,
+            "mobile_horizontal": 58,
+            "mobile_vertical": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 74,
+            "vertical": 39,
+            "mobile_horizontal": 74,
+            "mobile_vertical": 50
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 90,
+            "vertical": 39,
+            "mobile_horizontal": 90,
+            "mobile_vertical": 50
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

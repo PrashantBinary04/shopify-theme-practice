@@ -1,0 +1,723 @@
+{%- liquid
+  assign navigation = section.settings.menu | default: linklists['main-menu']
+  assign logo_label = section.settings.brand_text | default: shop.name
+  assign desktop_size = section.settings.logo_width | append: 'px'
+  assign mobile_size = section.settings.mobile_logo_width | append: 'px'
+  assign overlay = false
+  if request.page_type == 'index' and section.settings.overlay_home
+    assign overlay = true
+  elsif request.page_type == 'collection' and section.settings.overlay_collection and collection.image != blank
+    assign overlay = true
+  endif
+  assign logo = section.settings.logo | default: section.settings.mobile_logo
+  if overlay and section.settings.overlay_logo != blank
+    assign logo = section.settings.overlay_logo
+  endif
+  assign logo_sizes = '(max-width: 989px) ' | append: mobile_size | append: ', ' | append: desktop_size
+-%}
+{% if overlay %}
+  {% style %}
+    #shopify-section-{{ section.id }} { position:relative; height:0; z-index:30; }
+    #shopify-section-{{ section.id }} > .site-header { position:absolute; top:0; left:0; right:0; }
+  {% endstyle %}
+{% elsif section.settings.sticky %}
+  {% style %}#shopify-section-{{ section.id }} { position:sticky; top:var(--announcement-sticky-height,0px); z-index:30; }{% endstyle %}
+{% endif %}
+<header class="site-header full-width site-header--{{ section.settings.layout }} site-header--mobile-{{ section.settings.mobile_alignment }}{% if section.settings.show_border %} site-header--border{% endif %}{% if overlay %} site-header--overlay{% endif %}" data-site-header{% if section.settings.hover_menu %} data-hover-menu{% endif %} style="--bg:{{ section.settings.background }};--fg:{{ section.settings.foreground }};--accent:{{ section.settings.accent }};--border:{{ section.settings.border_color }};--max:{{ section.settings.max_width }}px;--pad:{{ section.settings.padding_x }}px;--py:{{ section.settings.padding_y }}px;--mpy:{{ section.settings.mobile_padding_y }}px;--gap:{{ section.settings.nav_gap }}px;--nav-size:{{ section.settings.nav_size }}px;--logo:{{ desktop_size }};--mobile-logo:{{ mobile_size }};--nav-align:{{ section.settings.nav_alignment }};--tracking:{{ section.settings.nav_tracking }}px;--case:{% if section.settings.nav_uppercase %}uppercase{% else %}none{% endif %};--overlay-text:{{ section.settings.overlay_text }}">
+  {% render 'header-toolbar', section: section %}
+  <div class="site-header__inner">
+    {% if section.settings.show_navigation and navigation.links.size > 0 %}
+      <details class="site-header__mobile" data-header-disclosure>
+        <summary class="site-header__action" aria-label="{{ 'chrome.menu' | t | escape }}">{% render 'storefront-icon', name: 'menu' %}</summary>
+        <nav class="site-header__mobile-panel" aria-label="{{ 'chrome.navigation' | t | escape }}">{% render 'storefront-navigation', menu: navigation, section: section %}</nav>
+      </details>
+    {% endif %}
+    <a class="site-header__brand" href="{{ routes.root_url }}" aria-label="{{ logo_label | escape }}">
+      {% if logo != blank %}
+        <picture>
+          {% if section.settings.mobile_logo != blank and overlay == false %}
+            <source media="(max-width: 989px)" srcset="{{ section.settings.mobile_logo | image_url: width: 200 }} 200w, {{ section.settings.mobile_logo | image_url: width: 400 }} 400w" sizes="{{ mobile_size }}" width="{{ section.settings.mobile_logo.width }}" height="{{ section.settings.mobile_logo.height }}">
+          {% endif %}
+          {{ logo | image_url: width: 600 | image_tag: widths: '60,100,140,200,300,400,600', sizes: logo_sizes, loading: 'eager', alt: logo_label }}
+        </picture>
+      {% else %}<span>{{ logo_label | escape }}</span>{% endif %}
+    </a>
+    {% if section.settings.show_navigation and navigation.links.size > 0 %}
+      <nav class="site-header__desktop" aria-label="{{ 'chrome.navigation' | t | escape }}">{% render 'storefront-navigation', menu: navigation, section: section %}</nav>
+    {% endif %}
+    <div class="site-header__actions">
+      {% if section.settings.show_search %}
+        <details data-header-disclosure>
+          <summary class="site-header__action" aria-label="{{ 'search.title' | t | escape }}">{% render 'storefront-icon', name: 'search' %}</summary>
+          <form class="site-header__search" action="{{ routes.search_url }}" method="get" role="search">
+            <label class="visually-hidden" for="HeaderSearch-{{ section.id }}">{{ 'search.title' | t }}</label>
+            <input id="HeaderSearch-{{ section.id }}" type="search" name="q" placeholder="{% if settings.search_hint != blank %}{{ settings.search_hint | escape }}{% else %}{{ 'search.placeholder' | t | escape }}{% endif %}" value="{{ search.terms | escape }}" required>
+            {% unless settings.search_scope == 'all' %}<input type="hidden" name="type" value="{{ settings.search_scope }}">{% endunless %}<button type="submit">{{ 'search.submit' | t }}</button>
+          </form>
+        </details>
+      {% endif %}
+      {% if section.settings.show_account and settings.account_link and shop.customer_accounts_enabled %}
+        <a class="site-header__action" href="{{ routes.account_url }}" aria-label="{{ 'chrome.account' | t | escape }}">{% render 'storefront-icon', name: 'account' %}</a>
+      {% endif %}
+      {% if section.settings.show_cart %}
+        <a class="site-header__action" href="{{ routes.cart_url }}" data-cart-link{% if settings.cart_type == 'drawer' %} aria-haspopup="dialog"{% endif %} data-cart-label="{{ 'cart.title' | t | escape }}" aria-label="{{ 'chrome.cart_count' | t: count: cart.item_count | escape }}">
+          {% render 'storefront-icon', name: 'cart' %}
+          {% if section.settings.show_cart_count %}<span class="site-header__count" data-cart-count aria-hidden="true"{% if cart.item_count == 0 %} hidden{% endif %}>{{ cart.item_count }}</span>{% endif %}
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% stylesheet %}
+.site-header { background:var(--bg);color:var(--fg);min-width:0; }
+.site-header--border { border-bottom:1px solid var(--border); }
+.site-header a { color:inherit;text-decoration:none; }
+.site-header a:hover { color:var(--accent); }
+.site-header__inner { position:relative;max-width:var(--max);margin:auto;padding:var(--py) var(--pad);display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:12px var(--gap); }
+.site-header__brand { min-width:0;max-width:var(--logo);font-size:clamp(1rem,2vw,1.5rem);font-weight:700;overflow-wrap:anywhere;grid-column:1; }
+.site-header__brand img { width:var(--logo);max-width:100%;height:auto; }
+.site-header__desktop { min-width:0;grid-column:2; }
+.site-nav,.site-nav ul { list-style:none;padding:0;margin:0; }
+.site-nav { display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px var(--gap);font-size:var(--nav-size); }
+.site-nav li { min-width:0; }
+.site-nav__link { display:flex;align-items:center;gap:6px;min-height:44px;overflow-wrap:anywhere;cursor:pointer; }
+.site-header summary { list-style:none; }
+.site-header summary::-webkit-details-marker { display:none; }
+.site-nav__link svg { width:14px;height:14px;flex:none; }
+.site-nav details[open]>summary svg { transform:rotate(180deg); }
+.site-nav .site-nav__panel { position:absolute;top:100%;left:var(--pad);right:var(--pad);z-index:25;background:var(--bg);color:var(--fg);border:1px solid var(--border);padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px 20px;max-height:60vh;overflow:auto; }
+.site-nav__panel a { display:block;padding:7px 0;overflow-wrap:anywhere; }
+.site-nav__panel ul { padding-inline-start:12px; }
+.site-header [aria-current="page"] { text-decoration:underline;text-underline-offset:4px; }
+.site-header__actions { grid-column:3;display:flex;align-items:center;justify-content:flex-end;gap:2px; }
+.site-header__action { position:relative;width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer; }
+.site-header__action svg { width:24px;height:24px; }
+.site-header__count { position:absolute;top:2px;right:0;background:var(--fg);color:var(--bg);font-size:11px;padding:2px 4px;border-radius:12px; }
+.site-header__search { display:flex;flex-wrap:wrap;gap:8px;padding:16px;position:absolute;top:100%;left:var(--pad);right:var(--pad);z-index:26;border:1px solid var(--border);background:var(--bg);color:var(--fg); }
+.site-header__search input { min-width:0;flex:1 1 150px;border:1px solid var(--border);background:var(--bg);color:inherit;padding:10px;min-height:44px; }
+.site-header__search button { min-height:44px;border:0;background:var(--fg);color:var(--bg);padding:8px 16px;cursor:pointer;font:inherit; }
+.site-header__mobile { display:none; }
+.site-header--center .site-header__inner { grid-template-columns:1fr minmax(0,auto) 1fr; }
+.site-header--center .site-header__brand { grid-column:2;grid-row:1; }
+.site-header--center .site-header__actions { grid-column:3;grid-row:1; }
+.site-header--stacked .site-header__inner { grid-template-columns:minmax(0,1fr) auto; }
+.site-header--stacked .site-header__actions { grid-column:2;grid-row:1; }
+.site-header--center .site-header__desktop,.site-header--stacked .site-header__desktop { grid-column:1/-1;grid-row:2; }
+@media(max-width:989px) {
+ .site-header .site-header__inner { grid-template-columns:auto minmax(0,1fr) auto;gap:4px;padding:var(--mpy) min(var(--pad),16px); }
+ .site-header .site-header__brand { grid-column:2;grid-row:1;max-width:var(--mobile-logo);justify-self:center; }
+ .site-header--mobile-left .site-header__brand { justify-self:start; }
+ .site-header__brand img { width:var(--mobile-logo); }
+ .site-header .site-header__actions { grid-column:3;grid-row:1; }
+ .site-header__desktop { display:none; }
+ .site-header__mobile { display:block;grid-column:1;grid-row:1; }
+ .site-header__mobile-panel { position:absolute;top:100%;left:0;right:0;z-index:24;background:var(--bg);color:var(--fg);padding:12px 16px;border:1px solid var(--border);max-height:70vh;overflow:auto; }
+ .site-header__mobile-panel .site-nav { display:block; }
+ .site-header__mobile-panel .site-nav__panel { position:static;display:block;max-height:none;border:0;padding:0 0 12px 16px; }
+ .site-header__mobile-panel .site-nav__link { justify-content:space-between; }
+ .site-header__search { left:8px;right:8px; }
+}
+@media(max-width:360px) { .site-header__action { width:40px; } .site-header__action svg { width:21px;height:21px; } }
+
+.site-header__desktop .site-nav { justify-content:var(--nav-align);letter-spacing:var(--tracking);text-transform:var(--case); }
+.site-header--overlay { background:transparent;color:var(--overlay-text);border-color:transparent; }
+.site-header--overlay .site-nav__panel,.site-header--overlay .site-header__mobile-panel,.site-header--overlay .site-header__search { color:var(--fg); }
+.site-header--overlay:focus-within { background:var(--bg);color:var(--fg); }
+.site-nav__panel .mega-image { width:100%;object-fit:cover;margin:0 0 8px; }
+.mega-image--square { aspect-ratio:1; }.mega-image--landscape { aspect-ratio:4/3; }.mega-image--portrait { aspect-ratio:3/4; }
+.site-nav__panel .mega-promo { min-width:0;overflow-wrap:anywhere;text-transform:none;letter-spacing:normal; }
+.mega-promo--left { text-align:left; }.mega-promo--center { text-align:center; }.mega-promo--right { text-align:right; }
+.mega-promo--before { order:-2; }.mega-promo--after { order:2; }
+.mega-promo__heading--small { font-size:14px; }.mega-promo__heading--medium { font-size:18px; }.mega-promo__heading--large { font-size:24px; }
+.site-nav__panel--center { text-align:center; }
+.header-toolbar { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;max-width:var(--max);margin:auto;padding:8px var(--pad);font-size:12px;color:var(--fg);background:var(--bg); }
+.header-toolbar__links,.header-toolbar__social,.header-toolbar__localization { display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-width:0; }
+.header-toolbar select,.header-toolbar button { max-width:100%;min-height:34px;font:inherit;background:var(--bg);color:var(--fg);border:1px solid var(--border);padding:4px 8px; }
+@media(max-width:989px) { .header-toolbar { padding:6px 16px;justify-content:center; }.mega-promo--before,.mega-promo--after { order:0; }.mega-promo { margin:12px 0; } }
+.header-toolbar__social a { display:grid;place-items:center;min-width:32px;min-height:32px; }.header-toolbar__social svg { width:18px;height:18px; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Header",
+  "tag": "section",
+  "class": "site-header-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "header"
+    ]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_logo",
+      "label": "Mobile logo (optional)"
+    },
+    {
+      "type": "text",
+      "id": "brand_text",
+      "label": "Text logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Desktop logo width",
+      "min": 60,
+      "max": 300,
+      "step": 10,
+      "default": 140,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_logo_width",
+      "label": "Mobile logo width",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "default": 110,
+      "unit": "px"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show navigation",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Desktop layout",
+      "options": [
+        {
+          "value": "inline",
+          "label": "Logo left / inline menu"
+        },
+        {
+          "value": "center",
+          "label": "Centered logo / menu below"
+        },
+        {
+          "value": "stacked",
+          "label": "Logo left / menu below"
+        }
+      ],
+      "default": "inline"
+    },
+    {
+      "type": "select",
+      "id": "mobile_alignment",
+      "label": "Mobile logo alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky",
+      "label": "Sticky header",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart",
+      "label": "Show cart",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_cart_count",
+      "label": "Show cart count",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Content width",
+      "min": 960,
+      "max": 1920,
+      "step": 40,
+      "default": 1440,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_x",
+      "label": "Side padding",
+      "min": 12,
+      "max": 64,
+      "step": 4,
+      "default": 24,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_y",
+      "label": "Desktop vertical padding",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_y",
+      "label": "Mobile vertical padding",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "default": 12,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "nav_gap",
+      "label": "Menu spacing",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "nav_size",
+      "label": "Menu font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "default": 14,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text and icons",
+      "default": "#17212B"
+    },
+    {
+      "type": "color",
+      "id": "accent",
+      "label": "Hover color",
+      "default": "#475569"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#E5E7EB"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_border",
+      "label": "Show border",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Premium navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "hover_menu",
+      "label": "Open desktop dropdowns on hover",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "nav_alignment",
+      "label": "Inline navigation alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "nav_uppercase",
+      "label": "Uppercase navigation",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "nav_tracking",
+      "label": "Letter spacing",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 1,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Toolbar"
+    },
+    {
+      "type": "link_list",
+      "id": "toolbar_menu",
+      "label": "Toolbar menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show social links",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_country",
+      "label": "Show country / currency selector",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_flags",
+      "label": "Show country flags",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_language",
+      "label": "Show language selector",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Overlay header"
+    },
+    {
+      "type": "checkbox",
+      "id": "overlay_home",
+      "label": "Overlay header on homepage",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "overlay_collection",
+      "label": "Overlay header on collection with image",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "overlay_logo",
+      "label": "Alternative overlay logo"
+    },
+    {
+      "type": "color",
+      "id": "overlay_text",
+      "label": "Overlay text",
+      "default": "#FFFFFF"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "mega_menu",
+      "name": "Mega menu",
+      "limit": 10,
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "Top-level menu item"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_images",
+          "label": "Show collection heading images",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "ratio",
+          "label": "Collection image ratio",
+          "options": [
+            {
+              "value": "natural",
+              "label": "Natural"
+            },
+            {
+              "value": "square",
+              "label": "Square (1:1)"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape (4:3)"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait (3:4)"
+            }
+          ],
+          "default": "landscape"
+        },
+        {
+          "type": "checkbox",
+          "id": "center",
+          "label": "Center menu content",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "text_align",
+          "label": "Promotion text alignment",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "Promotion heading size",
+          "options": [
+            {
+              "value": "small",
+              "label": "Small"
+            },
+            {
+              "value": "medium",
+              "label": "Medium"
+            },
+            {
+              "value": "large",
+              "label": "Large"
+            }
+          ],
+          "default": "medium"
+        },
+        {
+          "type": "header",
+          "content": "Promotion 1"
+        },
+        {
+          "type": "image_picker",
+          "id": "promo1_image",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "promo1_shape",
+          "label": "Image shape",
+          "options": [
+            {
+              "value": "natural",
+              "label": "Natural"
+            },
+            {
+              "value": "square",
+              "label": "Square (1:1)"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape (4:3)"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait (3:4)"
+            }
+          ],
+          "default": "landscape"
+        },
+        {
+          "type": "url",
+          "id": "promo1_link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "promo1_heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "promo1_text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "promo1_button",
+          "label": "Button label"
+        },
+        {
+          "type": "select",
+          "id": "promo1_position",
+          "label": "Position on desktop",
+          "options": [
+            {
+              "value": "before",
+              "label": "Before menu items"
+            },
+            {
+              "value": "after",
+              "label": "After menu items"
+            }
+          ],
+          "default": "after"
+        },
+        {
+          "type": "header",
+          "content": "Promotion 2"
+        },
+        {
+          "type": "image_picker",
+          "id": "promo2_image",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "promo2_shape",
+          "label": "Image shape",
+          "options": [
+            {
+              "value": "natural",
+              "label": "Natural"
+            },
+            {
+              "value": "square",
+              "label": "Square (1:1)"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape (4:3)"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait (3:4)"
+            }
+          ],
+          "default": "landscape"
+        },
+        {
+          "type": "url",
+          "id": "promo2_link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "promo2_heading",
+          "label": "Heading"
+        },
+        {
+          "type": "text",
+          "id": "promo2_text",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "promo2_button",
+          "label": "Button label"
+        },
+        {
+          "type": "select",
+          "id": "promo2_position",
+          "label": "Position on desktop",
+          "options": [
+            {
+              "value": "before",
+              "label": "Before menu items"
+            },
+            {
+              "value": "after",
+              "label": "After menu items"
+            }
+          ],
+          "default": "after"
+        }
+      ]
+    },
+    {
+      "type": "social_links",
+      "name": "Toolbar social icons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "url",
+          "id": "social_instagram",
+          "label": "instagram URL"
+        },
+        {
+          "type": "url",
+          "id": "social_facebook",
+          "label": "facebook URL"
+        },
+        {
+          "type": "url",
+          "id": "social_youtube",
+          "label": "youtube URL"
+        },
+        {
+          "type": "url",
+          "id": "social_pinterest",
+          "label": "pinterest URL"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 16,
+  "presets": [
+    {
+      "name": "Header"
+    }
+  ]
+}
+{% endschema %}

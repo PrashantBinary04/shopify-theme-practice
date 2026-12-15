@@ -1,0 +1,44 @@
+{
+  "type": "header",
+  "name": "t:general.header",
+  "sections": {
+    "header": {
+      "type": "header",
+      "blocks": {
+        "social": {
+          "type": "social_links",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "social"
+      ],
+      "settings": {
+        "menu": "main-menu"
+      }
+    },
+    "announcement": {
+      "type": "announcement-bar",
+      "blocks": {
+        "welcome": {
+          "type": "message",
+          "settings": {
+            "heading": "Welcome",
+            "text": "Discover our collection"
+          }
+        }
+      },
+      "block_order": [
+        "welcome"
+      ],
+      "settings": {
+        "compact": true,
+        "rotate": false
+      }
+    }
+  },
+  "order": [
+    "announcement",
+    "header"
+  ]
+}

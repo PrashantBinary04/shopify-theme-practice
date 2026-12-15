@@ -1,0 +1,237 @@
+<div class="footer-promotions full-width" style="--fp-bg:{{ section.settings.background }};--fp-fg:{{ section.settings.foreground }};--fp-width:{{ section.settings.width }}px;--fp-gap:{{ section.settings.gap }}px;--fp-pad:{{ section.settings.padding }}px;--fp-cols:{{ section.settings.columns }};--fp-mobile:{{ section.settings.mobile_columns }};--fp-align:{{ section.settings.alignment }}">
+  <div class="footer-promotions__inner">
+    {% if section.settings.heading != blank %}<h2>{{ section.settings.heading | escape }}</h2>{% endif %}
+    <div class="footer-promotions__grid">
+      {% for block in section.blocks %}
+        <article class="footer-promotion" {{ block.shopify_attributes }}>
+          {% if block.settings.image != blank %}
+            {% assign image_class = 'footer-promotion__image footer-promotion__image--' | append: block.settings.shape %}
+            {% if block.settings.link != blank %}<a href="{{ block.settings.link | escape }}"{% if block.settings.heading != blank %} aria-label="{{ block.settings.heading | escape }}"{% endif %}>{% endif %}
+            {{ block.settings.image | image_url: width: 900 | image_tag: widths: '180,300,450,600,900', sizes: '(max-width: 599px) 100vw, (max-width: 989px) 50vw, 33vw', loading: 'lazy', class: image_class }}
+            {% if block.settings.link != blank %}</a>{% endif %}
+          {% endif %}
+          {% if block.settings.heading != blank %}<h3>{{ block.settings.heading | escape }}</h3>{% endif %}
+          {{ block.settings.text }}
+          {% if block.settings.link != blank %}<a class="footer-promotion__link" href="{{ block.settings.link | escape }}">{{ block.settings.button | default: block.settings.heading | default: 'Explore' | escape }}</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% stylesheet %}
+.footer-promotions { background:var(--fp-bg);color:var(--fp-fg);text-align:var(--fp-align); }
+.footer-promotions__inner { max-width:var(--fp-width);margin:auto;padding:var(--fp-pad) 20px; }
+.footer-promotions h2 { margin-bottom:20px; }
+.footer-promotions__grid { display:grid;grid-template-columns:repeat(var(--fp-cols),minmax(0,1fr));gap:var(--fp-gap); }
+.footer-promotion { display:grid;align-content:start;gap:8px;min-width:0;overflow-wrap:anywhere; }
+.footer-promotion__image { width:100%;height:auto;object-fit:cover; }
+.footer-promotion__image--square { aspect-ratio:1; }.footer-promotion__image--landscape { aspect-ratio:4/3; }.footer-promotion__image--portrait { aspect-ratio:3/4; }
+.footer-promotion a { color:inherit; }
+.footer-promotion__link { padding:8px 0;text-underline-offset:4px; }
+@media(max-width:989px){.footer-promotions__grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:599px){.footer-promotions__grid{grid-template-columns:repeat(var(--fp-mobile),minmax(0,1fr));}}
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "Footer promotions",
+  "tag": "section",
+  "class": "footer-promotion-section",
+  "enabled_on": {
+    "groups": [
+      "footer"
+    ]
+  },
+  "limit": 1,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading"
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "Desktop columns",
+      "options": [
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        },
+        {
+          "value": "4",
+          "label": "4"
+        }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Content alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Content width",
+      "min": 960,
+      "max": 1920,
+      "step": 40,
+      "default": 1440,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Spacing between promotions",
+      "min": 8,
+      "max": 40,
+      "step": 4,
+      "default": 20,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Vertical spacing",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "default": 32,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#F4F4EE"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text",
+      "default": "#292421"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promotion",
+      "name": "Promotion",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "select",
+          "id": "shape",
+          "label": "Image shape",
+          "options": [
+            {
+              "value": "natural",
+              "label": "Original"
+            },
+            {
+              "value": "square",
+              "label": "Square"
+            },
+            {
+              "value": "landscape",
+              "label": "Landscape"
+            },
+            {
+              "value": "portrait",
+              "label": "Portrait"
+            }
+          ],
+          "default": "landscape"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Link"
+        },
+        {
+          "type": "text",
+          "id": "button",
+          "label": "Button label"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Footer promotions",
+      "blocks": [
+        {
+          "type": "promotion",
+          "settings": {
+            "heading": "Shipping",
+            "text": "<p>See our shipping information.</p>"
+          }
+        },
+        {
+          "type": "promotion",
+          "settings": {
+            "heading": "Returns",
+            "text": "<p>Read our returns policy.</p>"
+          }
+        },
+        {
+          "type": "promotion",
+          "settings": {
+            "heading": "Customer care",
+            "text": "<p>We are here to help.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

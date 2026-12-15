@@ -1,0 +1,356 @@
+{% liquid
+  assign eligible = section.settings.enabled
+  if section.settings.exclude_customers and customer
+    assign eligible = false
+  endif
+  if section.settings.home_only and request.page_type != 'index'
+    assign eligible = false
+  endif
+  assign reminder = section.blocks | where: 'type', 'sticky_reminder' | first
+  assign form_id = 'PopupNewsletter-' | append: section.id
+%}
+{% if eligible or request.design_mode %}
+  <div data-promotion-popup data-popup-id="{{ section.id }}" data-delay="{{ section.settings.delay }}" data-frequency="{{ section.settings.frequency }}" data-mobile="{{ section.settings.mobile_mode }}" style="--pop-bg:{{ section.settings.background }};--pop-fg:{{ section.settings.foreground }};--pop-button:{{ section.settings.button_bg }};--pop-button-text:{{ section.settings.button_fg }};--pop-backdrop:{{ section.settings.backdrop }};--pop-opacity:{{ section.settings.backdrop_opacity | divided_by: 100.0 }};--pop-width:{{ section.settings.width }}px;--pop-padding:{{ section.settings.padding }}px">
+    <dialog class="theme-popup theme-popup--promotion{% if section.settings.image != blank %} theme-popup--image{% endif %} theme-popup--{{ section.settings.image_position }}" aria-labelledby="PopupHeading-{{ section.id }}" data-popup-dialog>
+      <button type="button" class="theme-popup__close" data-popup-close aria-label="{{ 'popups.close' | t | escape }}">×</button>
+      {% if section.settings.image != blank %}
+        <div class="theme-popup__image" data-popup-image>
+          <template data-popup-image-template>{{ section.settings.image | image_url: width: 1000 | image_tag: widths: '320,480,640,800,1000', sizes: '(min-width: 750px) 400px, 1px', loading: 'lazy', alt: section.settings.image.alt }}</template>
+        </div>
+      {% endif %}
+      <div class="theme-popup__content">
+        <h2 id="PopupHeading-{{ section.id }}" class="theme-popup__heading theme-popup__heading--{{ section.settings.heading_size }}">{{ section.settings.heading | default: shop.name | escape }}</h2>
+        {{ section.settings.text }}
+        {% if section.settings.newsletter %}
+          {% form 'customer', id: form_id, class: 'theme-popup__form' %}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <label class="visually-hidden" for="{{ form_id }}-email">{{ 'chrome.email' | t }}</label>
+            <div class="theme-popup__form-row">
+              <input type="email" id="{{ form_id }}-email" name="contact[email]" placeholder="{{ section.settings.email_placeholder | escape }}" value="{{ form.email | escape }}" autocomplete="email" autocapitalize="off" required>
+              <button type="submit" class="theme-popup__button">{{ section.settings.subscribe_label | escape }}</button>
+            </div>
+            {% if form.posted_successfully? %}<div role="status" data-popup-success>{{ section.settings.success_text }}</div>{% endif %}
+            {% if form.errors %}<div role="alert" data-popup-error>{{ form.errors | default_errors }}</div>{% endif %}
+          {% endform %}
+        {% endif %}
+        {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+          <a class="theme-popup__button" href="{{ section.settings.button_link | escape }}" data-popup-cta>{{ section.settings.button_label | escape }}</a>
+        {% endif %}
+        {% if section.settings.show_social %}
+          {% assign networks = 'instagram,facebook,youtube,pinterest' | split: ',' %}
+          <ul class="theme-popup__social" role="list">
+            {% for network in networks %}
+              {% assign social_url = section.settings[network] %}
+              {% if social_url != blank %}<li><a href="{{ social_url | escape }}" aria-label="{{ network | capitalize | escape }}">{% render 'storefront-icon', name: network %}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </dialog>
+    {% if reminder != blank %}
+      <button type="button" class="theme-popup__reminder theme-popup__reminder--{{ reminder.settings.position }}" data-popup-reminder hidden {{ reminder.shopify_attributes }}>{{ reminder.settings.label | escape }}</button>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Popup",
+  "tag": "section",
+  "class": "popup-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": [
+      "custom.popups"
+    ]
+  },
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable on storefront",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "exclude_customers",
+      "label": "Disable for signed-in customers",
+      "default": true,
+      "info": "Guest visitors who have an account cannot be identified until they sign in."
+    },
+    {
+      "type": "range",
+      "id": "delay",
+      "label": "Delay",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 5,
+      "unit": "s"
+    },
+    {
+      "type": "range",
+      "id": "frequency",
+      "label": "Days before dismissed popup reappears",
+      "min": 1,
+      "max": 90,
+      "step": 1,
+      "default": 30,
+      "unit": "day"
+    },
+    {
+      "type": "checkbox",
+      "id": "home_only",
+      "label": "Homepage only",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "mobile_mode",
+      "label": "Mobile behavior",
+      "options": [
+        {
+          "value": "reminder",
+          "label": "Reminder button only"
+        },
+        {
+          "value": "disabled",
+          "label": "Disabled"
+        }
+      ],
+      "default": "reminder"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Join our community"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        }
+      ],
+      "default": "small"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Join our email list for offers and new arrivals.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_social",
+      "label": "Show social icons",
+      "default": false
+    },
+    {
+      "type": "url",
+      "id": "instagram",
+      "label": "instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "facebook",
+      "label": "facebook URL"
+    },
+    {
+      "type": "url",
+      "id": "youtube",
+      "label": "youtube URL"
+    },
+    {
+      "type": "url",
+      "id": "pinterest",
+      "label": "pinterest URL"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "newsletter",
+      "label": "Enable newsletter",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "Email placeholder",
+      "default": "Enter your email"
+    },
+    {
+      "type": "text",
+      "id": "subscribe_label",
+      "label": "Subscribe button",
+      "default": "Subscribe"
+    },
+    {
+      "type": "richtext",
+      "id": "success_text",
+      "label": "Success message",
+      "default": "<p>Thank you for subscribing.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "range",
+      "id": "width",
+      "label": "Maximum popup width",
+      "min": 360,
+      "max": 1000,
+      "step": 20,
+      "default": 520,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#F1F2EA"
+    },
+    {
+      "type": "color",
+      "id": "foreground",
+      "label": "Text",
+      "default": "#202322"
+    },
+    {
+      "type": "color",
+      "id": "button_bg",
+      "label": "Button background",
+      "default": "#191C1E"
+    },
+    {
+      "type": "color",
+      "id": "button_fg",
+      "label": "Button text",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "backdrop",
+      "label": "Backdrop",
+      "default": "#171717"
+    },
+    {
+      "type": "range",
+      "id": "backdrop_opacity",
+      "label": "Backdrop opacity",
+      "min": 10,
+      "max": 80,
+      "step": 5,
+      "default": 45,
+      "unit": "%"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Content padding",
+      "min": 16,
+      "max": 64,
+      "step": 4,
+      "default": 32,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "sticky_reminder",
+      "name": "Sticky reminder",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Reminder label",
+          "default": "Stay in touch"
+        },
+        {
+          "type": "select",
+          "id": "position",
+          "label": "Position",
+          "options": [
+            {
+              "value": "left",
+              "label": "Bottom left"
+            },
+            {
+              "value": "right",
+              "label": "Bottom right"
+            }
+          ],
+          "default": "left"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 1,
+  "presets": [
+    {
+      "name": "Popup",
+      "blocks": [
+        {
+          "type": "sticky_reminder"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

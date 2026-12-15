@@ -1,0 +1,35 @@
+{% doc %}
+  Renders one optional promotional card in a mega menu.
+  @param {block} block - Mega menu settings.
+  @param {number} number - Promotion slot, 1 or 2.
+{% enddoc %}
+{% liquid
+  assign prefix = 'promo' | append: number
+  assign key = prefix | append: '_image'
+  assign image = block.settings[key]
+  assign key = prefix | append: '_heading'
+  assign title = block.settings[key]
+  assign key = prefix | append: '_text'
+  assign text = block.settings[key]
+  assign key = prefix | append: '_link'
+  assign url = block.settings[key]
+  assign key = prefix | append: '_button'
+  assign button = block.settings[key]
+  assign key = prefix | append: '_shape'
+  assign shape = block.settings[key]
+  assign key = prefix | append: '_position'
+  assign position = block.settings[key]
+  assign image_class = 'mega-image mega-image--' | append: shape
+%}
+{% if image != blank or title != blank or text != blank or button != blank %}
+  <li class="mega-promo mega-promo--{{ position }} mega-promo--{{ block.settings.text_align }}">
+    {% if image != blank %}
+      {% if url != blank %}<a href="{{ url | escape }}"{% if title != blank %} aria-label="{{ title | escape }}"{% endif %}>{% endif %}
+      {{ image | image_url: width: 600 | image_tag: widths: '160,240,320,480,600', sizes: '(max-width: 989px) 260px, 240px', loading: 'lazy', class: image_class }}
+      {% if url != blank %}</a>{% endif %}
+    {% endif %}
+    {% if title != blank %}<p class="mega-promo__heading--{{ block.settings.heading_size }}"><strong>{{ title | escape }}</strong></p>{% endif %}
+    {% if text != blank %}<p>{{ text | escape }}</p>{% endif %}
+    {% if url != blank %}<a href="{{ url | escape }}">{{ button | default: title | default: 'Explore' | escape }}</a>{% endif %}
+  </li>
+{% endif %}

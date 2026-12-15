@@ -1,0 +1,60 @@
+<dialog class="cart-drawer cart-drawer--{{ settings.cart_side }}" data-cart-drawer data-auto-open="{{ settings.cart_auto_open }}" data-updated="{{ 'cart.updated' | t | escape }}" aria-labelledby="CartDrawerTitle" scroll-lock style="--drawer-width:{{ settings.cart_width }}px;--drawer-bg:{{ settings.cart_background }};--drawer-fg:{{ settings.cart_foreground }}">
+  <div class="cart-drawer__shell">
+    <header class="cart-drawer__header"><h2 id="CartDrawerTitle">{{ 'cart.title' | t }}</h2><button type="button" data-cart-close class="cart-drawer__icon" aria-label="{{ 'cart.close' | t }}">×</button></header>
+    <div role="status" class="visually-hidden" data-cart-status></div>
+    <div class="cart-drawer__error" data-cart-error role="alert" hidden><p>{{ 'cart.error' | t }}</p><a href="{{ routes.cart_url }}">{{ 'cart.view' | t }}</a></div>
+    <div data-cart-content data-count="{{ cart.item_count }}" class="cart-drawer__content">
+      {% if cart.empty? %}
+        <div class="cart-drawer__empty">
+          <p>{{ settings.cart_empty_text | escape }}</p>
+          <a class="theme-button" href="{{ settings.cart_continue_url | default: routes.all_products_collection_url }}">{{ settings.cart_continue | escape }}</a>
+        </div>
+      {% else %}
+        <div class="cart-drawer__items">
+          {% for item in cart.items %}
+            <article class="cart-drawer__item" data-line-key="{{ item.key | escape }}">
+              {% if settings.cart_show_images and item.image != blank %}
+                <a href="{{ item.url | escape }}" class="cart-drawer__image">{{ item.image | image_url: width: 180 | image_tag: widths: '90,180', sizes: '80px', loading: 'lazy', alt: item.product.title }}</a>
+              {% endif %}
+              <div class="cart-drawer__details">
+                {% if settings.cart_show_vendor %}<p>{{ item.vendor | escape }}</p>{% endif %}
+                <a href="{{ item.url | escape }}"><strong>{{ item.product.title | escape }}</strong></a>
+                {% unless item.product.has_only_default_variant %}<p>{{ item.variant.title | escape }}</p>{% endunless %}
+                {% if item.selling_plan_allocation %}<p>{{ item.selling_plan_allocation.selling_plan.name | escape }}</p>{% endif %}
+                {% for property in item.properties %}
+                  {% assign first_char = property.first | slice: 0 %}
+                  {% if property.last != blank and first_char != '_' %}<p>{{ property.first | escape }}: {{ property.last | escape }}</p>{% endif %}
+                {% endfor %}
+                <p>{% if item.original_line_price != item.final_line_price %}<s>{{ item.original_line_price | money }}</s> {% endif %}{{ item.final_line_price | money }}</p>
+                {% for discount in item.line_level_discount_allocations %}<p>{{ discount.discount_application.title | escape }}</p>{% endfor %}
+                <div class="cart-drawer__quantity">
+                  <button class="cart-drawer__icon" type="button" data-cart-step="-1" aria-label="{{ 'cart.decrease' | t }}">−</button>
+                  <input type="number" data-cart-quantity value="{{ item.quantity }}" min="0" step="1" aria-label="{{ 'cart.quantity' | t }} — {{ item.product.title | escape }}">
+                  <button class="cart-drawer__icon" type="button" data-cart-step="1" aria-label="{{ 'cart.increase' | t }}">+</button>
+                  <button type="button" data-cart-remove>{{ 'cart.remove' | t }}</button>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+        <div class="cart-drawer__bottom">
+          {% if settings.cart_notes %}
+            <label for="CartDrawerNote">{{ 'cart.note' | t }}</label>
+            <textarea id="CartDrawerNote" data-cart-note rows="2">{{ cart.note | escape }}</textarea>
+            <button type="button" data-cart-save-note>{{ 'cart.save_note' | t }}</button>
+          {% endif %}
+          {% for discount in cart.cart_level_discount_applications %}<p>{{ discount.title | escape }}: −{{ discount.total_allocated_amount | money }}</p>{% endfor %}
+          <div class="cart-drawer__subtotal"><strong>{{ 'cart.subtotal' | t }}</strong><strong>{{ cart.total_price | money_with_currency }}</strong></div>
+          <p>{{ 'cart.taxes' | t }}</p>
+          {% if settings.cart_show_checkout %}
+            <form action="{{ routes.cart_url }}" method="post"><button class="theme-button" type="submit" name="checkout">{{ 'cart.checkout' | t }}</button></form>
+          {% endif %}
+          {% if settings.cart_show_view or settings.cart_show_checkout == false %}<a href="{{ routes.cart_url }}">{{ 'cart.view' | t }}</a>{% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</dialog>
+{% schema %}
+{"name":"Cart drawer","settings":[]}
+{% endschema %}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    {% render 'meta-tags' %}
+    {% render 'css-variables' %}
+    {{ 'critical.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'popups.css' | asset_url | stylesheet_tag }}
+    {% if settings.cart_type == 'drawer' %}{{ 'cart-drawer.css' | asset_url | stylesheet_tag }}{% endif %}
+    {{ content_for_header }}
+  </head>
+  <body data-theme-style="{{ settings.design_style }}"{% if settings.reduce_motion %} data-reduce-motion{% endif %}>
+    <a class="skip-to-content" href="#MainContent">{{ 'chrome.skip_to_content' | t }}</a>
+    {% sections 'header-group' %}
+    {% sections 'popups-group' %}
+    <main id="MainContent" tabindex="-1">{{ content_for_layout }}</main>
+    {% sections 'footer-group' %}
+    {% if settings.cart_type == 'drawer' %}{% section 'cart-drawer' %}{% endif %}
+    {% render 'theme-scripts' %}
+  </body>
+</html>

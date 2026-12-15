@@ -1,0 +1,12 @@
+{% doc %}
+  Centralized first-party interaction scripts, loaded before the closing body tag.
+{% enddoc %}
+{% comment %} Footer uses native forms and links; no custom footer JavaScript is needed. {% endcomment %}
+<script src="{{ 'header.js' | asset_url }}" defer></script>
+<script src="{{ 'announcement.js' | asset_url }}" defer></script>
+
+<script src="{{ 'popups.js' | asset_url }}" defer></script>
+
+<script src="{{ 'shoppable-hero.js' | asset_url }}" defer></script>
+
+{% if settings.cart_type == 'drawer' %}<script src="{{ 'cart-drawer.js' | asset_url }}" defer></script>{% endif %}
